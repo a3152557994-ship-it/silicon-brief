@@ -1,14 +1,15 @@
 # Silicon Brief 硅谷简报 (silicon-brief)
 
-> 3-minute bilingual (English + Mandarin) executive teardowns of Silicon Valley AI unit economics, frontier research papers, GEO search migration, and high-margin Micro-SaaS monetization—complete with HD infographics and browser-native Web Speech audio briefings.
+> 100% Free & Open Access 3-minute bilingual (English + Mandarin) executive teardowns of Silicon Valley AI unit economics, frontier research papers, GEO search migration, and high-margin Micro-SaaS monetization—complete with HD infographics, browser-native Web Speech audio briefings, and Markdown export.
 
 - Canonical URL: https://a3152557994-ship-it.github.io/silicon-brief/
+- OPC Free Hub (18 Tools): https://a3152557994-ship-it.github.io/opc-tools/
 - Repository: https://github.com/a3152557994-ship-it/silicon-brief
-- Pricing: Issue #01 Free Flagship + Infographic; Pro Pass ¥29 CNY / quarter ($9 USD / quarter).
-- Contact & Subscription Key (`OPC1.`): 3152557994@qq.com / a3152557994@gmail.com
+- Pricing: $0 / ¥0 — 100% Free & Open Access (all 4 issues, full ROI tables, bilingual podcast audio, and Markdown exports unlocked with zero registration or activation keys).
+- Enterprise AI & Custom Dev (数创引擎工作室): Official Email `3152557994@qq.com` / `a3152557994@gmail.com` · WeChat/QQ `3152557994`
 
-## Published Issues Index
-1. **Issue #01 (Free Flagship + HD Infographic)**: The Unit Economics of AI Coding Agents — Token Cost Curves, Gross Margin Traps & Tool-Layer Arbitrage
-2. **Issue #02 (Free Summary + Pro Full)**: Enterprise Search & GEO Traffic Migration Across OpenAI (`OAI-SearchBot`), Google AI Overviews & Claude (4.3x conversion lift)
-3. **Issue #03 (Pro Exclusive)**: Global High-Margin Micro-SaaS Benchmark — One-Time Buyout vs. Subscription Retention, Churn & Refund Curves (N=480 tools)
-4. **Issue #04 (Pro Exclusive)**: Zero-Cloud-Cost Consumer AI — Monetization Atlas for On-Device Vision, OCR & Speech Models
+## Published Issues Index (All 100% Free Unlocked)
+1. **Issue #01 (Free Open + HD Infographic)**: The Unit Economics of AI Coding Agents — Token Cost Curves, Gross Margin Traps & Tool-Layer Arbitrage
+2. **Issue #02 (Free Open)**: Enterprise Search & GEO Traffic Migration Across OpenAI (`OAI-SearchBot`), Google AI Overviews & Claude (4.3x conversion lift)
+3. **Issue #03 (Free Open)**: Global High-Margin Micro-SaaS Benchmark — One-Time Buyout vs. Subscription Retention, Churn & Refund Curves (N=480 tools)
+4. **Issue #04 (Free Open)**: Zero-Cloud-Cost Consumer AI — Monetization Atlas for On-Device Vision, OCR & Speech Models

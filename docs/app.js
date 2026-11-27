@@ -3,15 +3,12 @@ import {
   getIssueById,
   buildSpeechQueue,
   exportIssueMarkdown,
-  verifyLicenseToken,
 } from "./brief-engine.js";
-
-const STORAGE_KEY = "opc_license_silicon_brief_v1";
 
 const state = {
   selectedId: "issue-01",
   query: "",
-  isPro: false,
+  isPro: true,
   speechMode: "bilingual",
   speechRate: 1.0,
   isSpeaking: false,
@@ -21,10 +18,6 @@ const els = {
   searchInput: document.getElementById("searchInput"),
   issueList: document.getElementById("issueList"),
   readerPane: document.getElementById("readerPane"),
-  licenseInput: document.getElementById("licenseInput"),
-  activateBtn: document.getElementById("activateBtn"),
-  licenseStatus: document.getElementById("licenseStatus"),
-  proTopStatus: document.getElementById("proTopStatus"),
 };
 
 function escapeHtml(str) {
@@ -87,12 +80,6 @@ function startSpeech(issueId) {
   speakNext();
 }
 
-function badgeClassFor(issue) {
-  if (issue.access === "free") return "badge-free";
-  if (issue.access === "summary_free") return "badge-summary";
-  return "badge-pro";
-}
-
 function renderSidebar() {
   const catalog = getCatalog({ query: state.query, isPro: state.isPro });
 
@@ -113,8 +100,8 @@ function renderSidebar() {
     .map(
       (item) => `
       <button type="button" class="issue-card ${item.id === state.selectedId ? "active" : ""}" data-issue="${item.id}">
-        <span class="issue-badge ${badgeClassFor(item)}">
-          ${item.unlocked ? "✅ 已开放" : "🔒"} Issue #${item.number} · ${escapeHtml(item.accessBadgeZh)}
+        <span class="issue-badge badge-free">
+          ✅ 免费开放 · Issue #${item.number}
         </span>
         <div style="font-weight:700;font-size:0.95rem;margin-bottom:0.3rem;line-height:1.4;">
           ${escapeHtml(item.zhTitle)}
@@ -145,7 +132,7 @@ function renderReader() {
         <img src="${escapeHtml(issue.infographicUrl)}" alt="Issue #${issue.number} Executive Infographic" loading="eager" />
         <div class="infographic-caption">
           <span>📊 首刊高管一图流拆解卡片（1600×1080 高清无水印 PNG）</span>
-          <a href="${escapeHtml(issue.infographicUrl)}" download="silicon-brief-issue-01-infographic.png" class="btn" style="text-decoration:none;">⬇️ 下载高清信息图</a>
+          <a href="${escapeHtml(issue.infographicUrl)}" download="silicon-brief-issue-01-infographic.png" class="btn" style="text-decoration:none;">⬇️ 免费下载高清信息图</a>
         </div>
       </div>
     `
@@ -166,11 +153,6 @@ function renderReader() {
           </tbody>
         </table>
       </div>
-      ${
-        issue.metricsTable.truncatedCount
-          ? `<div style="font-size:0.82rem;color:#fbbf24;margin-top:-0.8rem;margin-bottom:1rem;">🔒 另有 ${issue.metricsTable.truncatedCount} 行核心财务/ROI 实测基准在 Pro 订阅版中完整呈现</div>`
-          : ""
-      }
     `
     : "";
 
@@ -233,25 +215,11 @@ function renderReader() {
     `
       : "";
 
-  const paywallHtml = !issue.unlocked
-    ? `
-      <div class="paywall-box">
-        <h3 style="margin:0 0 0.45rem;color:#38bdf8;font-size:1.15rem;">
-          🔒 解锁第 #${issue.number} 期完整双语拆解 + 全站 Pro 深度刊库（¥29/季 · $9/quarter）
-        </h3>
-        <p style="margin:0 0 0.85rem;font-size:0.9rem;color:#cbd5e1;">
-          订阅即刻解锁全部 4 期及本季持续更新的硅谷 AI 财报算力拆解、完整 ROI 对比矩阵、一人公司套利手册、双语播客全文听读与一键 Markdown 知识库导出。
-        </p>
-        <a href="#subscribeSection" class="btn btn-primary" style="text-decoration:none;display:inline-block;">输入 OPC1 激活码立即解锁 →</a>
-      </div>
-    `
-    : "";
-
   els.readerPane.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
-      <span class="issue-badge ${badgeClassFor(issue)}">ISSUE #${issue.number} · ${escapeHtml(issue.publishedAt)} · ${issue.readingMinutes} 分钟精读</span>
+      <span class="issue-badge badge-free">ISSUE #${issue.number} · ${escapeHtml(issue.publishedAt)} · ${issue.readingMinutes} 分钟精读 · 免费完整版</span>
       <button type="button" class="btn" id="exportMdBtn">
-        ${issue.unlocked ? "⬇️ 导出本期双语 Markdown" : "🔒 Markdown 导出 (Pro)"}
+        ⬇️ 免费导出本期双语 Markdown
       </button>
     </div>
 
@@ -294,7 +262,6 @@ function renderReader() {
     ${moatHtml}
     ${playbookHtml}
     ${quotesHtml}
-    ${paywallHtml}
   `;
 
   document.getElementById("playSpeechBtn")?.addEventListener("click", () => startSpeech(issue.id));
@@ -314,11 +281,7 @@ function renderReader() {
 
   document.getElementById("exportMdBtn")?.addEventListener("click", () => {
     const res = exportIssueMarkdown(issue.id, { isPro: state.isPro });
-    if (!res.allowed) {
-      document.getElementById("subscribeSection")?.scrollIntoView({ behavior: "smooth" });
-      els.licenseInput?.focus();
-      return;
-    }
+    if (!res.allowed) return;
     const blob = new Blob([res.markdown], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -334,36 +297,10 @@ function renderAll() {
   renderReader();
 }
 
-async function tryActivate(tokenStr, silent = false) {
-  const res = await verifyLicenseToken(tokenStr);
-  if (res.valid) {
-    state.isPro = true;
-    localStorage.setItem(STORAGE_KEY, tokenStr.trim());
-    els.proTopStatus.textContent = "PRO 会员已激活 · 全刊解锁";
-    els.proTopStatus.style.color = "#34d399";
-    els.licenseStatus.style.color = "#34d399";
-    els.licenseStatus.textContent = `✅ 欢迎回来！OPC1 授权验证通过（${res.payload.e || res.payload.plan || "silicon-brief"}），全部 Pro 深度刊物与 Markdown 导出已解锁。`;
-    renderAll();
-  } else if (!silent) {
-    els.licenseStatus.style.color = "#fb7185";
-    els.licenseStatus.textContent = `❌ 激活码验证未通过：${res.message || res.reason}`;
-  }
-}
-
 els.searchInput.addEventListener("input", (e) => {
   state.query = e.target.value;
   renderSidebar();
   renderReader();
 });
-
-els.activateBtn.addEventListener("click", () => {
-  tryActivate(els.licenseInput.value, false);
-});
-
-const cachedToken = localStorage.getItem(STORAGE_KEY);
-if (cachedToken) {
-  els.licenseInput.value = cachedToken;
-  tryActivate(cachedToken, true);
-}
 
 renderAll();
