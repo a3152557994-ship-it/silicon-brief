@@ -340,3 +340,12 @@ table.metrics th {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+.layout > *, .issue-list, .issue-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.layout table { max-width: 100%; }
+.toolbar input { min-width: min(260px, 100%); max-width: 100%; }
+.layout pre { overflow-x: auto; max-width: 100%; }
